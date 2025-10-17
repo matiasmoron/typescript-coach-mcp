@@ -40,10 +40,9 @@ export function extractExcerpt(
 
   // Find the section header in raw HTML
   let headerToFind = h3Title || h2Title;
-  const headerPattern = new RegExp(`<h[23][^>]*>([^<]*${headerToFind.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[^<]*)</h[23]>`, 'i');
-  const headerMatch = rawHtml.match(headerPattern);
+  const headerMatchIndex = rawHtml.indexOf(headerToFind);
 
-  if (!headerMatch || headerMatch.index === undefined) {
+  if (!headerMatchIndex) {
     // Fallback if header not found
     const excerpt = content.slice(0, Math.min(maxLen, content.length));
     const periodIndex = excerpt.indexOf('.', minLen);
@@ -54,7 +53,7 @@ export function extractExcerpt(
   }
 
   // Get HTML starting after the header
-  const headerEndIndex = headerMatch.index + headerMatch[0].length;
+  const headerEndIndex = headerMatchIndex + headerToFind.length;
   const htmlAfterHeader = rawHtml.slice(headerEndIndex);
 
   // Convert the HTML after the header to plain text - this is our excerpt source
@@ -220,4 +219,86 @@ function levenshtein(a: string, b: string): number {
     }
   }
   return dp[bl];
+}
+
+export interface Chunk {
+  heading: string;
+  text: string;
+  url: string;
+}
+
+/**
+ * Parse HTML and extract chunks with heading and text content.
+ * Used by handbook tool to extract sections from TypeScript docs.
+ */
+export function htmlToChunks(html: string, baseUrl: string): Chunk[] {
+  // Simple HTML parsing without external dependencies
+  const chunks: Chunk[] = [];
+  let currentHeading = '';
+
+  // Match h2 and h3 tags with their content
+  const headingRegex = /<h[23][^>]*>(.*?)<\/h[23]>/gi;
+
+  let match;
+  const headings: Array<{ index: number; text: string }> = [];
+
+  // Extract all headings with their positions
+  while ((match = headingRegex.exec(html)) !== null) {
+    const text = match[1].replace(/<[^>]+>/g, '').trim();
+    headings.push({ index: match.index, text });
+  }
+
+  // For each heading, collect paragraphs until next heading
+  for (let i = 0; i < headings.length; i++) {
+    const heading = headings[i];
+    currentHeading = heading.text;
+
+    const startPos = heading.index;
+    const endPos = i < headings.length - 1 ? headings[i + 1].index : html.length;
+    const section = html.slice(startPos, endPos);
+
+    // Extract paragraphs from this section
+    let text = '';
+    let pMatch;
+    const pRegex = /<p[^>]*>(.*?)<\/p>/gi;
+
+    while ((pMatch = pRegex.exec(section)) !== null) {
+      const pText = pMatch[1].replace(/<[^>]+>/g, '').trim();
+      if (pText) {
+        text += pText + ' ';
+      }
+    }
+
+    if (text.trim()) {
+      chunks.push({
+        heading: currentHeading,
+        text: text.trim(),
+        url: baseUrl,
+      });
+    }
+  }
+
+  return chunks;
+}
+
+/**
+ * Rank chunks by relevance to query.
+ * Returns top 3 most relevant chunks.
+ */
+export function rankChunks(query: string, chunks: Chunk[]): Chunk[] {
+  const q = normalize(query);
+
+  return chunks
+    .map((chunk) => {
+      const headingMatch = normalize(chunk.heading).includes(q) ? 2 : 0;
+      const textMatch = normalize(chunk.text).includes(q) ? 1 : 0;
+      const lengthScore = Math.min(chunk.text.length / 300, 1);
+
+      return {
+        ...chunk,
+        score: headingMatch + textMatch + lengthScore,
+      };
+    })
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3);
 }

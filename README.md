@@ -43,8 +43,8 @@ It ensures:
 1. Clone this repository:
 
    ```bash
-   git clone https://github.com/<your-username>/typescript-docs-mcp
-   cd typescript-docs-mcp
+   git clone https://github.com/<your-username>/ts-coach-mcp
+   cd ts-coach-mcp
    ```
 
 2. Install dependencies:
@@ -58,15 +58,15 @@ It ensures:
    ```json
    {
      "servers": {
-       "typescript-docs": {
-         "command": "node",
-         "args": ["path/to/server.js"]
+       "ts-coach-mcp": {
+         "command": "npx",
+         "args": ["-y", "tsx", "[path-to-project-folder]/ts-coach-mcp/src/index.ts"]
        }
      }
    }
    ```
 
-4. Confirm it appears in your **Tools panel** under _“typescript-docs”_.
+4. Confirm it appears in your **Tools panel** under _“ts-coach-mcp”_.
 
 ---
 
@@ -92,12 +92,11 @@ All responses come directly from the **[official TypeScript Handbook](https://ww
 - [ ] Advanced caching with TTL
 - [ ] Project context detection (auto-activate in `.ts`/`.tsx` files)
 - [ ] Expanded coverage: TSConfig and Compiler Options docs
-- [ ] MCP Registry publication
 
 ---
 
 ## 🧑‍💻 Author
 
-Built by [Matías Morón](https://github.com/matiasmdev) — TypeScript developer and MCP enthusiast.
+Built by [Matías Morón](https://github.com/matiasmoron) — I'm a software engineer from Argentina, with +10 years of experience. Mainly working with Reactjs, Nodejs, TypeScript.
 
 > ⚡ “Better answers come from better sources — that’s why we trust the TypeScript Handbook.”

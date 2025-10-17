@@ -1,9 +1,9 @@
 {
   "servers": {
-    "typescript-docs": {
+    "ts-coach-mcp": {
       "type": "stdio",
       "command": "npx",
-      "args": ["tsx", "src/index.ts"],
+      "args": ["-y", "tsx", "/Users/matias/ts-coach-mcp/src/index.ts"],
       "description": "Fetch and rank content from the official TypeScript Handbook to ground Copilot answers."
     }
   }

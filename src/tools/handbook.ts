@@ -1,6 +1,7 @@
 // Tool: ts_handbook.query
 import { fetchText } from '../utils/fetch.js';
-import { htmlToChunks, rankChunks, Chunk } from '../utils/text.js';
+import { htmlToChunks, rankChunks } from '../utils/text.js';
+import type { Chunk } from '../utils/text.js';
 
 const WHITELIST = [
   // 'https://www.typescriptlang.org/docs/handbook/intro.html',
